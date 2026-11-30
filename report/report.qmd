@@ -1,0 +1,54 @@
+---
+title: "Wave Propagation over a Shelf"
+author: "Jakub Siedlecki"
+lang: en
+format:
+  pdf:
+    pdf-engine: lualatex
+    papersize: a4
+    geometry: margin=18mm
+    fontsize: 10pt
+    mainfont: Spectral
+    fig-pos: H
+    include-in-header:
+      text: |
+        \usepackage{xcolor}
+        \usepackage{scrlayer-scrpage}
+        \definecolor{reporttext}{HTML}{363737}
+        \definecolor{reportblue}{HTML}{0070C0}
+        \newfontfamily\headingfont{Lora}
+        \setkomafont{disposition}{\headingfont\bfseries\color{reportblue}}
+        \addtokomafont{title}{\headingfont\color{reportblue}}
+        \AtBeginDocument{\color{reporttext}}
+        \clearpairofpagestyles
+        \setkomafont{pagefoot}{\upshape}
+        \cfoot*{\pagemark}
+        \ofoot*{\textbf{MUP}}
+execute:
+  enabled: false
+notebook-links: false
+---
+
+How does the shelf affect the arrival time and amplitude of the first wave crest?
+
+![Shelf profile, initial surface displacement, and probe locations.](../src/output/experiment_geometry.pdf){width=65% fig-align="center"}
+
+![Surface displacement over time for a flat bed and a shelf, computed with both solvers.](../src/output/probe_signals.pdf){width=65% fig-align="center"}
+
+{{< pagebreak >}}
+
+## First wave crest at $x=320$ m
+
+{{< embed ../src/project.ipynb#crest-comparison-results >}}
+
+## Wave speed over a flat bed
+
+{{< embed ../src/project.ipynb#wave-speed-results >}}
+
+## Effect of spatial resolution
+
+{{< embed ../src/project.ipynb#spatial-resolution-results >}}
+
+## Effect of the time step
+
+{{< embed ../src/project.ipynb#time-step-results >}}

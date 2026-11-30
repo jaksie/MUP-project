@@ -1,0 +1,72 @@
+---
+lang: en
+author: "Jakub Siedlecki"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 11pt
+    mainfont: Spectral
+    theme: default
+    navigation: empty
+    slide-level: 2
+    keep-tex: false
+    include-in-header:
+      text: |
+        \definecolor{reporttext}{HTML}{363737}
+        \definecolor{reportblue}{HTML}{0070C0}
+        \setbeamercolor{normal text}{fg=reporttext,bg=white}
+        \setbeamercolor{structure}{fg=reportblue}
+        \usefonttheme{serif}
+        \newfontfamily\headingfont{Lora}
+        \setbeamerfont{frametitle}{family=\headingfont,series=\bfseries}
+        \setbeamertemplate{itemize item}{\small\textbullet}
+        \setbeamertemplate{footline}{\hspace{1em}\scriptsize\insertshortauthor\hfill\textbf{MUP}\hspace{1em}\vspace{0.7em}}
+execute:
+  enabled: false
+---
+
+## Simplified tsunami modeling
+
+```{=latex}
+\small
+\textbf{Question:} How does decreasing water depth affect wave amplitude and arrival time?
+\par
+\vspace{-0.4em}
+{\color{gray}\textbf{Follow-up question:} How closely do the two implementations agree?\par}
+```
+
+A simplified look at wave generation, propagation, and shoaling.
+
+- **Generation.** A small surface elevation with zero initial velocity.
+- **Propagation.** The wave travels through water of constant depth.
+- **Shoaling.** The wave moves onto a gently sloping shelf. The entire domain remains submerged.
+
+**2D shallow-water equations**
+
+$$
+\begin{cases}
+\partial_t h + \nabla\cdot(\vec{u}h) = 0,\\
+\partial_t(hu) + \nabla\cdot(\vec{u}hu) = -gh\partial_x\zeta,\\
+\partial_t(hv) + \nabla\cdot(\vec{u}hv) = -gh\partial_y\zeta.
+\end{cases}
+$$
+
+## Analysis plan
+
+**Two implementations of the experiment**
+
+- **Python / PyMPDATA**
+- **Julia / TrixiShallowWater**
+- Flat bed and gently sloping shelf with the same initial and boundary conditions.
+
+**Comparison**
+
+- $\zeta(t)$ at fixed locations.
+- Wave amplitude and arrival time.
+
+**Verification**
+
+- Small-amplitude wave speed over a flat bed: $c = \sqrt{gH}$.
+- Convergence across several grid spacings and time steps.
+

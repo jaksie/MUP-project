@@ -1,0 +1,112 @@
+---
+lang: en
+author: "Jakub Siedlecki"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 11pt
+    mainfont: Spectral
+    theme: default
+    navigation: empty
+    slide-level: 2
+    keep-tex: false
+    include-in-header:
+      text: |
+        \definecolor{reporttext}{HTML}{363737}
+        \definecolor{reportblue}{HTML}{0070C0}
+        \setbeamercolor{normal text}{fg=reporttext,bg=white}
+        \setbeamercolor{structure}{fg=reportblue}
+        \usefonttheme{serif}
+        \newfontfamily\headingfont{Lora}
+        \setbeamerfont{frametitle}{family=\headingfont,series=\bfseries}
+        \setbeamertemplate{itemize item}{\small\textbullet}
+        \setbeamertemplate{footline}{\hspace{1em}\scriptsize\insertshortauthor\hfill\textbf{MUP}\hspace{1em}\vspace{0.7em}}
+execute:
+  enabled: false
+---
+
+## Shelf experiment
+
+```{=latex}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.61\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{../src/output/experiment_geometry.pdf}
+\end{column}
+\begin{column}{0.36\textwidth}
+\small
+\textbf{How does the shelf affect wave arrival time and amplitude?}
+
+\begin{itemize}
+\item $600 \times 20$ m domain with periodic boundary conditions.
+\item Still-water depth decreases from 1.0 to 0.6 m over 60 m.
+\item Same initial surface elevation with a 1 cm amplitude for both bed profiles.
+\item Probes at $x=220$ and $320$ m, both at $y=10$ m.
+\end{itemize}
+\end{column}
+\end{columns}
+```
+
+## First wave crest over the shelf
+
+```{=latex}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{../src/output/probe_signals.pdf}
+\end{column}
+\begin{column}{0.37\textwidth}
+\small
+\textbf{Probe at $x=320$ m}
+
+\medskip
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+Solver & Crest & Amplitude \\
+       & delay & increase \\
+\hline
+PyMPDATA & 4.4 s & 13.26\% \\
+Trixi    & 4.2 s & 12.78\% \\
+\end{tabular}
+
+\medskip
+The crest arrived later and had a higher amplitude over the shelf than over the flat bed.
+The solvers differed by 0.2 s (one output interval) and 0.48 percentage points in amplitude increase.
+\end{column}
+\end{columns}
+```
+
+## Wave speed and grid resolution
+
+```{=latex}
+\small
+```
+
+**Wave speed over a flat bed.** With an initial amplitude of $0.1$ mm, linear theory predicts $c=\sqrt{gH}=3.132$ m/s. PyMPDATA gave $3.106$ m/s ($-0.83\%$) and Trixi gave $3.145$ m/s ($+0.42\%$).
+
+**Grid refinement along $x$.** PyMPDATA uses $\Delta t=0.1$ s and $N_y=8$ cells. Trixi uses $\mathrm{CFL}=0.5$ and $N_y=3$ elements.
+
+| Solver | $N_x$ | Delay | Amplitude increase |
+|:---|---:|---:|---:|
+| PyMPDATA | 120 | 4.8 s | 12.78% |
+| PyMPDATA | 240 | 4.4 s | 13.24% |
+| PyMPDATA | 480 | 4.2 s | 13.05% |
+| Trixi | 32 | 4.4 s | 13.04% |
+| Trixi | 64 | 4.2 s | 12.78% |
+| Trixi | 128 | 4.2 s | 12.81% |
+
+## Effect of the time step
+
+The grids match those in the main comparison. PyMPDATA uses $240 \times 8$ cells and Trixi uses $64 \times 3$ degree-2 DGSEM elements. Both solvers saved results every 0.2 s.
+
+| Solver | Time-step parameter | Delay | Amplitude increase |
+|:---|:---|---:|---:|
+| PyMPDATA | $\Delta t=0.2$ s | 4.4 s | 13.26% |
+| PyMPDATA | $\Delta t=0.1$ s | 4.4 s | 13.24% |
+| PyMPDATA | $\Delta t=0.05$ s | 4.2 s | 13.24% |
+| Trixi | $\mathrm{CFL}=0.8$ | 4.2 s | 12.78% |
+| Trixi | $\mathrm{CFL}=0.5$ | 4.2 s | 12.78% |
+| Trixi | $\mathrm{CFL}=0.25$ | 4.2 s | 12.78% |
+
+With the smallest time step, the PyMPDATA delay decreased by one output interval. Trixi gave the same results at the reported precision.

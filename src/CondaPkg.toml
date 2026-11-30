@@ -1,0 +1,6 @@
+[deps]
+python = ">=3.12,<3.13"
+numpy = "==2.5.5"
+
+[pip.deps]
+PyMPDATA = "==1.7.3"

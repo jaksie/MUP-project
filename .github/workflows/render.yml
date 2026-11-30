@@ -1,0 +1,80 @@
+name: Render Quarto documents
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
+
+      - name: Install fonts
+        run: |
+          font_dir="$HOME/.local/share/fonts"
+          mkdir -p "$font_dir"
+          fonts_url=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for style in Regular Bold Italic BoldItalic; do
+            curl -fsSL "$fonts_url/spectral/Spectral-$style.ttf" -o "$font_dir/Spectral-$style.ttf"
+          done
+          curl -fsSL "$fonts_url/lora/Lora%5Bwght%5D.ttf" -o "$font_dir/Lora.ttf"
+          fc-cache -f "$font_dir"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13.4'
+
+      - name: Install notebook tools
+        run: |
+          python -m pip install nbconvert==7.17.2
+
+      - name: Set up Julia env
+        run: |
+          julia --project=src -e 'using Pkg; Pkg.instantiate()'
+          julia --project=@v1.13 -e 'using Pkg; Pkg.add("IJulia"); using IJulia; IJulia.installkernel("Julia")'
+
+      - name: Execute notebook
+        working-directory: src
+        env:
+          GKSwstype: '100'
+        run: |
+          jupyter nbconvert --to notebook --execute --inplace \
+            --ExecutePreprocessor.startup_timeout=180 --ExecutePreprocessor.timeout=1800 project.ipynb
+
+      - name: Render QMD files
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for document in presentation/*.qmd report/*.qmd; do
+            quarto render "$document" --to all
+          done
+
+      - name: Upload presentation PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-${{ github.sha }}
+          path: presentation/*.pdf
+          if-no-files-found: error
+
+      - name: Upload report PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ github.sha }}
+          path: report/report.pdf
+          if-no-files-found: error
